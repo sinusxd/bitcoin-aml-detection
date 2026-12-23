@@ -5,14 +5,21 @@ description = "Binary classification of suspicious Bitcoin transactions (AML) on
 readme = "README.md"
 requires-python = ">=3.10.4,<3.11"
 dependencies = [
+    "alembic>=1.20.1",
+    "asyncpg>=0.32.0",
     "fastapi>=0.115,<1",
+    "joblib>=1.6.0",
     "kagglehub>=1.0.2",
     "matplotlib>=3.10.9",
     "pandas>=2.3.3",
+    "pwdlib[argon2]>=0.3.1",
     "pydantic>=2,<3",
+    "pyjwt>=2.15.1",
+    "python-multipart>=0.0.32",
     "scikit-learn>=1.7.2",
     "scipy>=1.15.3",
     "seaborn>=0.13.2",
+    "sqlalchemy[asyncio]>=2.0.59",
     "uvicorn>=0.30,<1",
 ]
 
