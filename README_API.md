@@ -189,7 +189,7 @@ curl -s http://127.0.0.1:8000/info
 
 Ожидаемый ответ:
 ```json
-{"service":"Bitcoin AML Detection API","model_name":"knn_159_qtn_k21_distance_manhattan","model_version":"v1","threshold":0.417,"features_count":159}
+{"service":"Bitcoin AML Detection API","description":"Классификация Bitcoin-транзакций с помощью KNN и оценка вероятности класса illicit","model_name":"knn_159_qtn_k21_distance_manhattan","model_version":"v1","threshold":0.41702956410367775,"features_count":159}
 ```
 
 ### `/health`
@@ -338,14 +338,12 @@ artifacts/
   knn_pipeline.joblib     # обученный пайплайн (QuantileTransformer + KNN)  
   feature_names.json      # список 159 признаков  
   model_meta.json         # model_name, model_version, threshold  
-examples/  
-  test_illicit.json       # пример мошеннической транзакции из test  
-  test_licit.json         # пример легальной транзакции из test  
-  unknown.json            # пример транзакции без метки  
+examples/                 # примеры транзакций (json) для инференса модели
 migrations/               # Alembic-миграции  
 scripts/  
   train_and_save.py       # однократное обучение и сохранение артефактов  
   make_examples.py        # генерация examples/*.json из датасета  
+tests/                    # тесты
 Dockerfile  
 docker-compose.yml  
 requirements.txt  
