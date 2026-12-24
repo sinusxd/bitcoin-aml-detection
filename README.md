@@ -131,12 +131,60 @@ bitcoin-aml-detection/
 
 ## Быстрый старт
 
-_Раздел будет дополняться по ходу проекта._
+### Локальная среда (разработка и тесты)
 
 ```bash
 git clone https://github.com/sinusxd/bitcoin-aml-detection.git
 cd bitcoin-aml-detection
 uv sync
+```
+
+Проверка кода и тесты API:
+
+```bash
+uv run ruff check app tests
+uv run mypy app tests
+uv run pytest
+```
+
+### Запуск ML-сервиса (FastAPI + PostgreSQL в Docker Compose)
+
+Подробное описание эндпоинтов и конфигурации см. в [`README_API.md`](README_API.md).
+
+1. Создайте `.env` на основе `.env.example` и задайте случайный `JWT_SECRET`:
+
+```bash
+cp .env.example .env
+openssl rand -hex 32  # вставьте значение в JWT_SECRET в .env
+```
+
+2. Соберите и запустите контейнеры (миграции Alembic применяются автоматически):
+
+```bash
+docker compose up -d --build
+```
+
+3. Откройте Swagger UI: `http://127.0.0.1:8000/docs`
+
+4. Примеры запросов `curl`:
+
+```bash
+# Информация о сервисе и модели
+curl -s http://127.0.0.1:8000/info
+
+# Предсказание по примеру транзакции (сохраняется в PostgreSQL)
+curl -s -X POST http://127.0.0.1:8000/forward \
+  -H "Content-Type: application/json" \
+  -d @examples/test_illicit.json
+
+# Статистика вызовов и квантили времени ответа
+curl -s http://127.0.0.1:8000/stats
+
+# Получение JWT-токена admin и очистка истории
+ADMIN_TOKEN=$(curl -s -X POST http://127.0.0.1:8000/token \
+  -d "username=admin&password=admin123" | python3 -c "import sys, json; print(json.load(sys.stdin)['access_token'])")
+curl -s -X DELETE http://127.0.0.1:8000/history \
+  -H "Authorization: Bearer $ADMIN_TOKEN"
 ```
 
 ## Полезные ссылки
