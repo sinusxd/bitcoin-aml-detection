@@ -2,11 +2,16 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
+from app.schemas.info import HealthResponse
+from app.services.ml import is_model_ready
 
 router = APIRouter(tags=["health"])
 
 
-@router.get("/health")
-async def health() -> dict:
-    return {"status": "ok"}
+@router.get("/health", response_model=HealthResponse)
+async def health() -> HealthResponse:
+    """Проверка готовности сервиса и модели"""
+    if not is_model_ready():
+        raise HTTPException(status_code=503, detail="Ошибка конфигурации модели")
+    return HealthResponse(status="ok")
