@@ -313,6 +313,7 @@ uv run pytest
 ```text
 app/  
   main.py                 # сборка FastAPI-приложения, lifespan (seed)  
+  config.py               # конфигурация сервиса из переменных окружения
   db/  
     engine.py             # async engine, Session, get_session  
     models.py             # Base, User, Prediction  
@@ -323,17 +324,20 @@ app/
     info.py               # InfoResponse  
     history.py            # HistoryItem, HistoryItemDetail, HistoryPage  
     user.py               # TokenResponse  
+    stats.py              # LatencyStats, StatsResponse
   routers/  
     info.py               # GET /info  
     forward.py            # POST /forward  
     history.py            # GET /history, GET /history/{id}, DELETE /history  
     auth.py               # POST /token  
     health.py             # GET /health
+    stats.py              # GET /stats
   services/  
     features.py           # загрузка feature_names.json  
     ml.py                 # загрузка модели, predict, get_model_info  
     predictions.py        # save_prediction, get_history, get_prediction, delete_history  
     seed.py               # создание admin/user  
+    stats.py              # расчет статистики вызовов инференса и квантилей времени ответа
 artifacts/  
   knn_pipeline.joblib     # обученный пайплайн (QuantileTransformer + KNN)  
   feature_names.json      # список 159 признаков  
