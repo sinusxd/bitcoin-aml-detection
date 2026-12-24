@@ -1,6 +1,5 @@
 .git/
 .venv/
-examples/
 notebooks/
 reports/
 scripts/

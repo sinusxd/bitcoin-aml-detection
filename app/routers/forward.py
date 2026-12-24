@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends
+import json
+from pathlib import Path
+from fastapi import APIRouter, Body, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
 
@@ -13,11 +15,16 @@ from app.services.predictions import save_prediction
 
 router = APIRouter(tags=["prediction"])
 
+examples = {}
+
+for file in Path("examples").glob("*.json"):
+    with open(file) as f:
+        examples[file.stem] = {"value": json.load(f)}
 
 @router.post("/forward", response_model=PredictionResponse, status_code=201)
 async def forward(
-    request: PredictionRequest,
-    session: AsyncSession = Depends(get_session),
+    request: PredictionRequest = Body(openapi_examples=examples),
+    session: AsyncSession = Depends(get_session)
 ) -> PredictionResponse:
     score, predicted_class = await run_in_threadpool(predict, request.features)
     prediction = await save_prediction(

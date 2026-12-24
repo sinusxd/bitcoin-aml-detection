@@ -38,3 +38,8 @@ def get_model_info() -> dict:
         "threshold": THRESHOLD,
         "features_count": len(FEATURE_NAMES_LIST),
     }
+
+
+def is_model_ready() -> bool:
+    """Проверяет соответствие признаков обученной модели"""
+    return list(_pipeline.feature_names_in_) == FEATURE_NAMES_LIST

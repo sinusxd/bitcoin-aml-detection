@@ -35,8 +35,12 @@ def main() -> None:
     unknown = df[df["label"] == "unknown"].iloc[0]
     _dump(unknown, cols_159, "unknown.json")
 
+    # 4. пограничный случай
+    borderline = test.loc[150181]
+    _dump(borderline, cols_159, "borderline.json")
+
     print("Создано:")
-    for name in ["test_illicit.json", "test_licit.json", "unknown.json"]:
+    for name in ["test_illicit.json", "test_licit.json", "unknown.json", "borderline.json"]:
         print(f"  examples/{name}")
 
 

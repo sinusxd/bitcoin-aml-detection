@@ -12,4 +12,8 @@ router = APIRouter(tags=["info"])
 
 @router.get("/info", response_model=InfoResponse)
 async def info() -> InfoResponse:
-    return InfoResponse(service="Bitcoin AML Detection API", **get_model_info())
+    """Информация о сервисе и используемой модели"""
+    return InfoResponse(
+        service="Bitcoin AML Detection API",
+        description="Классификация Bitcoin-транзакций с помощью KNN и оценка вероятности класса illicit",
+        **get_model_info())
