@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 from collections.abc import AsyncIterator
 
 from sqlalchemy.ext.asyncio import (
@@ -11,10 +10,9 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    "postgresql+asyncpg://postgres:pass@localhost:5432/app",
-)
+from app.config import get_database_url
+
+DATABASE_URL = get_database_url()
 
 engine = create_async_engine(DATABASE_URL, pool_size=10, max_overflow=20)
 Session = async_sessionmaker(engine, expire_on_commit=False)

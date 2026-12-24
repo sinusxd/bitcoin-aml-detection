@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from sqlalchemy import delete, func, select
+from typing import Any, cast
+
+from sqlalchemy import CursorResult, delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Prediction
@@ -14,6 +16,7 @@ async def save_prediction(
     features: dict[str, float],
     score: float,
     predicted_class: int,
+    latency_ms: float = 0.0,
     user_id: int | None = None,
 ) -> Prediction:
     """Сохраняет предсказание и возвращает ORM-объект с присвоенным id."""
@@ -23,6 +26,7 @@ async def save_prediction(
         threshold=THRESHOLD,
         score=score,
         predicted_class=predicted_class,
+        latency_ms=latency_ms,
         features=features,
         user_id=user_id,
     )
@@ -75,6 +79,6 @@ async def delete_history(
         stmt = stmt.where(Prediction.predicted_class == predicted_class)
     if model_name is not None:
         stmt = stmt.where(Prediction.model_name == model_name)
-    result = await session.execute(stmt)
+    result = cast(CursorResult[Any], await session.execute(stmt))
     await session.commit()
-    return result.rowcount or 0
+    return int(result.rowcount or 0)

@@ -1,38 +1,36 @@
+"""Тесты ML-инференса: /info, валидация 422 и пограничный пример borderline."""
+
+from __future__ import annotations
+
 import json
-from unittest.mock import patch
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app.main import app
-
-client = TestClient(app)
+EXAMPLES_DIR = Path(__file__).resolve().parents[1] / "examples"
 
 
-def test_info() -> None:
+def test_info_threshold_and_description(client: TestClient) -> None:
     response = client.get("/info")
     data = response.json()
 
     assert response.status_code == 200
     assert data["features_count"] == 159
     assert data["model_version"] == "v1"
+    assert isinstance(data["description"], str) and data["description"]
     assert data["threshold"] == pytest.approx(0.41702956)
 
 
-def test_forward_invalid() -> None:
+def test_forward_invalid(client: TestClient) -> None:
     response = client.post("/forward", json={"features": {"local_1": 0.5}})
 
     assert response.status_code == 422
 
 
-def test_forward_success() -> None:
-    with open("examples/borderline.json") as f:
-        data = json.load(f)
-
-    with patch("app.routers.forward.save_prediction") as save:
-        save.return_value.id = 1
-        response = client.post("/forward", json=data)
-
+def test_forward_borderline_success(client: TestClient) -> None:
+    data = json.loads((EXAMPLES_DIR / "borderline.json").read_text(encoding="utf-8"))
+    response = client.post("/forward", json=data)
     result = response.json()
 
     assert response.status_code == 201

@@ -10,7 +10,7 @@ tests/
 .env.example
 .gitignore
 .python-version
-compose.yaml
+docker-compose.yml
 Dockerfile
 pyproject.toml
 README.md

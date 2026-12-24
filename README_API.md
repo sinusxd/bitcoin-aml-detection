@@ -35,7 +35,7 @@ openssl rand -hex 32
 | `ADMIN_PASSWORD` | Пароль пользователя admin | admin123 |
 | `USER_PASSWORD` | Пароль пользователя user | user123 |
 
-В Docker Compose `DATABASE_URL` переопределяется на сервис `db` (см. `compose.yaml`).  
+В Docker Compose `DATABASE_URL` переопределяется на сервис `db` (см. `docker-compose.yml`).  
   
 Пароли задаются через `.env` (`ADMIN_PASSWORD`, `USER_PASSWORD`) и применяются при **первом** создании пользователей.
 Если пользователи уже созданы, смена `.env` не обновит их пароли. Чтобы применить новые пароли, пересоздайте базу:
@@ -80,6 +80,7 @@ docker compose logs api | tail -20
 | `GET` | `/history` | История предсказаний с фильтрами и пагинацией | без токена |
 | `GET` | `/history/{id}` | Одно предсказание по id | без токена |
 | `DELETE` | `/history` | Удаление всей истории (с фильтрами) | только admin |
+| `GET` | `/stats` | Статистика вызовов и квантили времени ответа | без токена |
 
 ### `POST /forward`
 Тело запроса — JSON с полем features (словарь из 159 признаков):
@@ -151,8 +152,30 @@ docker compose logs api | tail -20
 При неверных учётных данных — 401.
 
 ### `GET /history/{id}`
-Возвращает одно предсказание по id, включая все 159 признаков (features).
+Возвращает одно предсказание по id, включая все 159 признаков (features) и время инференса (`latency_ms`).
 Если записи с таким id нет — 404.
+
+### `GET /stats`
+Возвращает агрегированную статистику вызовов `POST /forward` (общее количество, распределение по классам, средний `score`) и квантили времени ответа (`min_ms`, `mean_ms`, `p50_ms`, `p95_ms`, `p99_ms`, `max_ms`). Поддерживает опциональный фильтр `model_name`.
+
+Пример ответа (200):
+```json
+{
+  "total_predictions": 3,
+  "illicit_count": 2,
+  "licit_count": 1,
+  "illicit_rate": 0.666667,
+  "avg_score": 0.639601,
+  "latency": {
+    "min_ms": 12.4,
+    "mean_ms": 14.1,
+    "p50_ms": 13.8,
+    "p95_ms": 15.9,
+    "p99_ms": 16.1,
+    "max_ms": 16.2
+  }
+}
+```
 
 
 ## Примеры curl
@@ -262,7 +285,7 @@ curl -s -i http://127.0.0.1:8000/history/999
 
 ## Миграции
 При обычном запуске (`docker compose up -d --build`) миграции применяются автоматически:
-`command` в `compose.yaml` выполняет `alembic upgrade head` перед стартом `uvicorn`.
+`command` в `docker-compose.yml` выполняет `alembic upgrade head` перед стартом `uvicorn`.
 
 Ручные команды ниже нужны, если применить миграции отдельно (например, после добавления новой миграции в уже запущенный стек или для отладки).
 
@@ -276,9 +299,15 @@ docker compose exec api alembic upgrade head
 docker compose run --rm api alembic upgrade head
 ```
 
-## Тесты
-Тесты будут добавлены позже.
-Предполагаемое покрытие: `GET /info`, `POST /forward` (успех и 422), защищённый маршрут без токена (401), `DELETE /history` с `user` (403) и с `admin` (200), пагинация, 404 на `/history/{id}`.
+## Тесты, линтер и проверка типов
+
+```bash
+uv run ruff check app tests
+uv run mypy app tests
+uv run pytest
+```
+
+Тесты используют `pytest` + `fastapi.testclient.TestClient` и изолированную тестовую SQLite-БД (`aiosqlite`), покрывая `GET /info`, `GET /health`, `POST /forward` (201 и 422), `POST /token` (200 и 401), `GET /history` / `GET /history/{id}` (фильтрация, пагинация, 404), `DELETE /history` (401/403/200) и `GET /stats`.
 
 ## Структура проекта
 ```text
@@ -318,7 +347,7 @@ scripts/
   train_and_save.py       # однократное обучение и сохранение артефактов  
   make_examples.py        # генерация examples/*.json из датасета  
 Dockerfile  
-compose.yaml  
+docker-compose.yml  
 requirements.txt  
 alembic.ini  
 .env.example  
