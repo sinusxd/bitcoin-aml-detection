@@ -140,7 +140,7 @@ docker compose logs api | tail -20
 
 Ответ (200):
 ```json
-{"service":"Bitcoin AML Detection API","model_name":"knn_159_qtn_k21_distance_manhattan","model_version":"v1","threshold":0.417,"features_count":159}
+{"service":"Bitcoin AML Detection API","description":"Классификация Bitcoin-транзакций с помощью KNN и оценка вероятности класса illicit","model_name":"knn_159_qtn_k21_distance_manhattan","model_version":"v1","threshold":0.41702956410367775,"features_count":159}
 ```
 
 ### `GET /health`
