@@ -140,7 +140,7 @@ docker compose logs api | tail -20
 
 Ответ (200):
 ```json
-{"service":"Bitcoin AML Detection API","model_name":"knn_159_qtn_k21_distance_manhattan","model_version":"v1","threshold":0.417,"features_count":159}
+{"service":"Bitcoin AML Detection API","description":"Классификация Bitcoin-транзакций с помощью KNN и оценка вероятности класса illicit","model_name":"knn_159_qtn_k21_distance_manhattan","model_version":"v1","threshold":0.41702956410367775,"features_count":159}
 ```
 
 ### `GET /health`
@@ -189,7 +189,7 @@ curl -s http://127.0.0.1:8000/info
 
 Ожидаемый ответ:
 ```json
-{"service":"Bitcoin AML Detection API","model_name":"knn_159_qtn_k21_distance_manhattan","model_version":"v1","threshold":0.417,"features_count":159}
+{"service":"Bitcoin AML Detection API","description":"Классификация Bitcoin-транзакций с помощью KNN и оценка вероятности класса illicit","model_name":"knn_159_qtn_k21_distance_manhattan","model_version":"v1","threshold":0.41702956410367775,"features_count":159}
 ```
 
 ### `/health`
@@ -313,6 +313,7 @@ uv run pytest
 ```text
 app/  
   main.py                 # сборка FastAPI-приложения, lifespan (seed)  
+  config.py               # конфигурация сервиса из переменных окружения
   db/  
     engine.py             # async engine, Session, get_session  
     models.py             # Base, User, Prediction  
@@ -323,29 +324,30 @@ app/
     info.py               # InfoResponse  
     history.py            # HistoryItem, HistoryItemDetail, HistoryPage  
     user.py               # TokenResponse  
+    stats.py              # LatencyStats, StatsResponse
   routers/  
     info.py               # GET /info  
     forward.py            # POST /forward  
     history.py            # GET /history, GET /history/{id}, DELETE /history  
     auth.py               # POST /token  
     health.py             # GET /health
+    stats.py              # GET /stats
   services/  
     features.py           # загрузка feature_names.json  
     ml.py                 # загрузка модели, predict, get_model_info  
     predictions.py        # save_prediction, get_history, get_prediction, delete_history  
     seed.py               # создание admin/user  
+    stats.py              # расчет статистики вызовов инференса и квантилей времени ответа
 artifacts/  
   knn_pipeline.joblib     # обученный пайплайн (QuantileTransformer + KNN)  
   feature_names.json      # список 159 признаков  
   model_meta.json         # model_name, model_version, threshold  
-examples/  
-  test_illicit.json       # пример мошеннической транзакции из test  
-  test_licit.json         # пример легальной транзакции из test  
-  unknown.json            # пример транзакции без метки  
+examples/                 # примеры транзакций (json) для инференса модели
 migrations/               # Alembic-миграции  
 scripts/  
   train_and_save.py       # однократное обучение и сохранение артефактов  
   make_examples.py        # генерация examples/*.json из датасета  
+tests/                    # тесты
 Dockerfile  
 docker-compose.yml  
 requirements.txt  
