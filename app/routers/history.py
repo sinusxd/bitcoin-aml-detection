@@ -8,7 +8,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth.security import require_admin
 from app.db.engine import get_session
 from app.db.models import User
-from app.schemas.history import HistoryItem, HistoryItemDetail, HistoryPage
+from app.schemas.history import (
+    DeleteHistoryResponse,
+    HistoryItem,
+    HistoryItemDetail,
+    HistoryPage,
+)
 from app.services.predictions import (
     delete_history,
     get_history,
@@ -52,16 +57,16 @@ async def read_prediction(
     return HistoryItemDetail.model_validate(prediction)
 
 
-@router.delete("")
+@router.delete("", response_model=DeleteHistoryResponse)
 async def delete_history_endpoint(
     predicted_class: int | None = Query(None, ge=0, le=1),
     model_name: str | None = Query(None),
     session: AsyncSession = Depends(get_session),
     _admin: User = Depends(require_admin),
-) -> dict:
+) -> DeleteHistoryResponse:
     deleted = await delete_history(
         session,
         predicted_class=predicted_class,
         model_name=model_name,
     )
-    return {"deleted": deleted}
+    return DeleteHistoryResponse(deleted=deleted)

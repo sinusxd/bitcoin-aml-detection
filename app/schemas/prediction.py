@@ -29,5 +29,6 @@ class PredictionResponse(BaseModel):
     score: float
     predicted_class: int
     threshold: float
+    latency_ms: float
     model_name: str
     model_version: str

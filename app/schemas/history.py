@@ -17,6 +17,7 @@ class HistoryItem(BaseModel):
     threshold: float
     score: float
     predicted_class: int
+    latency_ms: float
 
 
 class HistoryPage(BaseModel):
@@ -27,4 +28,8 @@ class HistoryPage(BaseModel):
 
 
 class HistoryItemDetail(HistoryItem):
-    features: dict
+    features: dict[str, float]
+
+
+class DeleteHistoryResponse(BaseModel):
+    deleted: int

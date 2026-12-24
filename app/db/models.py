@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import ForeignKey, func
+from sqlalchemy import JSON, ForeignKey, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -33,6 +33,9 @@ class Prediction(Base):
     threshold: Mapped[float]
     score: Mapped[float]
     predicted_class: Mapped[int]
+    latency_ms: Mapped[float] = mapped_column(default=0.0, server_default="0.0")
 
-    features: Mapped[dict] = mapped_column(JSONB)
+    features: Mapped[dict[str, float]] = mapped_column(
+        JSON().with_variant(JSONB(), "postgresql")
+    )
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)

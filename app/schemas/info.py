@@ -1,6 +1,8 @@
-"""Схема ответа GET /info."""
+"""Схемы ответа GET /info и GET /health."""
 
 from __future__ import annotations
+
+from typing import Literal
 
 from pydantic import BaseModel
 
@@ -15,4 +17,4 @@ class InfoResponse(BaseModel):
 
 
 class HealthResponse(BaseModel):
-    status: str
+    status: Literal["ok"]
